@@ -240,12 +240,20 @@ class CodexSdkAgent(AgentSupport):
         self.timeout_seconds = timeout_seconds
         self.model = model.strip() if model and model.strip() else None
 
+    def _codex_config(self, env: dict[str, str] | None = None) -> CodexConfig:
+        if CodexConfig is None:
+            raise _missing_codex_sdk_error()
+        executable = shutil.which("codex")
+        if executable is None:
+            raise AgentError("Codex CLI was not found on PATH. Install Codex and make it available on PATH.")
+        return CodexConfig(codex_bin=str(Path(executable).absolute()), env=env)
+
     def available_models(self) -> list[str]:
         """Return selectable models with the SDK default first."""
         if Codex is None:
             raise _missing_codex_sdk_error()
         try:
-            with Codex() as codex:
+            with Codex(self._codex_config()) as codex:
                 models = codex.models().data
                 model_names = [
                     model.model
@@ -274,7 +282,7 @@ class CodexSdkAgent(AgentSupport):
         self._copy_tools_dir(context.tools_dir, tools_workspace)
         try:
             environment = self._build_environment(tools_workspace)
-            config = CodexConfig(env=environment)
+            config = self._codex_config(environment)
             sdk_sandbox = Sandbox(self.sandbox)
             thread_config = {
                 "sandbox_workspace_write": {
@@ -368,7 +376,7 @@ class CodexSdkAgent(AgentSupport):
         tools_workspace = Path(temporary.name) / "tools"
         self._copy_tools_dir(context.tools_dir, tools_workspace)
         try:
-            config = CodexConfig(env=self._build_environment(tools_workspace))
+            config = self._codex_config(self._build_environment(tools_workspace))
             thread_config = {
                 "sandbox_workspace_write": {
                     "network_access": self.network_access,

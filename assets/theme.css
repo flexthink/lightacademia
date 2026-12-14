@@ -368,6 +368,17 @@ body:has(.st-key-agent_completion) div:has(> iframe[title="code_editor.code_edit
     padding: 0.7rem 0.8rem;
 }
 
+/* Anchor history at the latest turn without animating through earlier turns.
+   Only the viewport is reversed. The single inner block stays chronological. */
+.st-key-agent_panel .st-key-robot_history {
+    flex-direction: column-reverse;
+    justify-content: flex-start;
+}
+
+.st-key-robot_history > :has(> .st-key-robot_history_messages) {
+    flex-shrink: 0;
+}
+
 .st-key-agent_panel [data-testid="stForm"] {
     background: transparent;
     border: 0;

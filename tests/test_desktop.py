@@ -1,5 +1,5 @@
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 import subprocess
 import sys
 
@@ -12,7 +12,9 @@ def test_launcher_resolves_paths_and_stops_server(monkeypatch, tmp_path):
     process = Mock()
     process.poll.return_value = None
     popen = Mock(return_value=process)
-    webview = Mock()
+    webview = MagicMock()
+    window = webview.create_window.return_value
+    loaded = window.events.loaded
     monkeypatch.setitem(sys.modules, 'webview', webview)
     monkeypatch.setattr(desktop, 'set_macos_identity', lambda: None)
     monkeypatch.setattr(desktop.subprocess, 'Popen', popen)
@@ -28,6 +30,11 @@ def test_launcher_resolves_paths_and_stops_server(monkeypatch, tmp_path):
     assert webview.create_window.call_args.args[0] == 'Light Academia'
     assert webview.create_window.call_args.kwargs['text_select'] is True
     assert Path(webview.start.call_args.kwargs['icon']).name == 'logo.png'
+    install_find = loaded.__iadd__.call_args.args[0]
+    install_find()
+    window.run_js.assert_called_once_with(
+        (desktop.ROOT / "assets" / "desktop_find.js").read_text(encoding="utf-8")
+    )
     process.terminate.assert_called_once()
     process.wait.assert_called_once()
 

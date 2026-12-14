@@ -122,8 +122,14 @@ def run_window(command, url, webview, debug, picker_environment) -> int:
     process = subprocess.Popen(command, cwd=ROOT, env={**os.environ, **picker_environment})
     try:
         wait_for_server(process, url)
-        webview.create_window(APP_NAME, url, width=1440, height=960, min_size=(900, 600),
-                              text_select=True)
+        window = webview.create_window(APP_NAME, url, width=1440, height=960, min_size=(900, 600),
+                                       text_select=True)
+        find_script = (ROOT / "assets" / "desktop_find.js").read_text(encoding="utf-8")
+
+        def install_find():
+            window.run_js(find_script)
+
+        window.events.loaded += install_find
         webview.start(debug=debug, icon=str(ROOT / "assets" / "logo.png"))
     finally:
         stop_server(process)

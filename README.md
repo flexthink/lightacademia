@@ -227,7 +227,8 @@ python -m streamlit run app.py -- --agent claude
 ```
 
 Codex support is optional. Install the Codex-enabled dependency set before
-starting the app with `--agent codex`:
+starting the app with `--agent codex`. Install the Codex CLI separately and make
+sure `codex` is on the app's `PATH`:
 
 ```bash
 pip install -r requirements-codex.txt
@@ -243,7 +244,7 @@ python -m streamlit run app.py -- --agent codex --codex-model gpt-5-codex
 
 The default implementation uses the official Codex Python SDK:
 
-- Uses `openai-codex`, including its pinned local Codex app-server runtime
+- Uses `openai-codex` to connect to the app server from the installed Codex CLI
 - Streams typed SDK notifications into the pinned agent section
 - Displays Codex events directly without a separate summarization model call
 - Uses the selected project as the working root

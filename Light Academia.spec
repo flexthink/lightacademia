@@ -12,11 +12,16 @@ datas = [(str(root / name), name if (root / name).is_dir() else ".") for name in
 datas += [(str(root / ".streamlit" / "config.toml"), ".streamlit")]
 binaries = []
 hiddenimports = ["app"]
+excludes = ["torch", "tensorflow", "jax", "keras", "transformers",
+            "matplotlib", "sklearn", "IPython", "notebook", "codex_cli_bin",
+            "polars", "_polars_runtime_32", "_polars_runtime_64",
+            "_polars_runtime_compat"]
 for package in ("streamlit", "code_editor", "webview"):
     datas += collect_data_files(package)
 hiddenimports += ["streamlit.web.cli", "streamlit.runtime.scriptrunner.magic_funcs"]
 if sys.platform == "darwin":
     hiddenimports += ["webview.platforms.cocoa"]
+    excludes += ["PySide6", "webview.platforms.qt"]
 elif sys.platform == "win32":
     hiddenimports += ["webview.platforms.winforms", "webview.platforms.edgechromium"]
 else:
@@ -26,11 +31,6 @@ if importlib.util.find_spec("openai_codex"):
     datas += codex_datas + copy_metadata("openai-codex")
     binaries += codex_binaries
     hiddenimports += codex_imports
-    # The SDK resolves its pinned executable and metadata from this separate package.
-    runtime_datas, runtime_binaries, runtime_imports = collect_all("codex_cli_bin")
-    datas += runtime_datas + copy_metadata("openai-codex-cli-bin")
-    binaries += runtime_binaries
-    hiddenimports += runtime_imports
 
 datas += collect_data_files("streamlit_extras")
 for distribution in ("streamlit", "streamlit-extras", "streamlit-code-editor"):
@@ -38,8 +38,7 @@ for distribution in ("streamlit", "streamlit-extras", "streamlit-code-editor"):
 
 a = Analysis([str(root / "desktop_entry.py")], pathex=[str(root)],
              binaries=binaries, datas=datas, hiddenimports=hiddenimports,
-             excludes=["torch", "tensorflow", "jax", "keras", "transformers",
-                       "matplotlib", "sklearn", "IPython", "notebook"])
+             excludes=excludes)
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="Light Academia",
           console=False, icon=str(root / "assets" / "logo.png"))

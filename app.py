@@ -3711,7 +3711,10 @@ def render_agent_progress_panel() -> None:
         ):
             run_state.stop_requested.set()
             st.rerun()
-    with st.container(height=ROBOT_CHAT_HEIGHT, border=False, autoscroll=True, key="robot_history"):
+    with (
+        st.container(height=ROBOT_CHAT_HEIGHT, border=False, autoscroll=False, key="robot_history"),
+        st.container(key="robot_history_messages"),
+    ):
         if run_state.chat_key:
             transcript = st.session_state.get("agent_chats", {}).get(run_state.chat_key, {})
             render_agent_transcript(transcript.get("messages", []))
@@ -3849,8 +3852,11 @@ def render_agent_form(project: Project, note, actions: tuple[NoteAction, ...], t
         chats = st.session_state.setdefault("agent_chats", {})
         transcript = chats.setdefault(chat_key, {"messages": [], "details": {}})
         if transcript["messages"]:
-            with history_area.container(
-                height=ROBOT_CHAT_HEIGHT, border=False, autoscroll=True, key="robot_history",
+            with (
+                history_area.container(
+                    height=ROBOT_CHAT_HEIGHT, border=False, autoscroll=False, key="robot_history",
+                ),
+                st.container(key="robot_history_messages"),
             ):
                 render_agent_transcript(transcript["messages"])
         chat_input_key = f"robot_chat_input_{note.name}"
